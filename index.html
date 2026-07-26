@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Caveat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum:#2B1B33;
+    --plum-deep:#1B1024;
+    --rose:#FF6B9D;
+    --gold:#FFD166;
+    --cream:#F7F1EA;
+    --violet:#9B6BFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    background:var(--plum-deep);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+  }
+  body{height:100vh;overflow-y:scroll;}
+  section{
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    scroll-snap-align:start;
+    padding:6vh 6vw;
+    text-align:center;
+  }
+
+  /* ---------- HERO ---------- */
+  #hero{
+    background:radial-gradient(circle at 50% 20%, #3a2444 0%, var(--plum-deep) 70%);
+  }
+  .eyebrow{
+    font-family:'Caveat',cursive;
+    font-size:clamp(1.4rem,3vw,2rem);
+    color:var(--gold);
+    letter-spacing:0.5px;
+    margin-bottom:0.4rem;
+  }
+  h1.title{
+    font-family:'Playfair Display',serif;
+    font-weight:700;
+    font-size:clamp(2.6rem,8vw,5.5rem);
+    line-height:1.05;
+    background:linear-gradient(180deg,var(--cream) 40%, var(--rose) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .name-slot{color:var(--gold); -webkit-text-fill-color:var(--gold);}
+  .scroll-cue{
+    margin-top:3.5rem;
+    font-size:0.85rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#c9b8d6;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    animation:bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+  .chev{width:14px;height:14px;border-right:2px solid var(--rose);border-bottom:2px solid var(--rose);transform:rotate(45deg);}
+
+  .confetti{position:absolute;top:-10px;border-radius:2px;opacity:0.85;pointer-events:none;}
+
+  /* ---------- PHOTO DECK ---------- */
+  #deck{background:linear-gradient(180deg, var(--plum-deep), var(--plum));}
+  .deck-label{
+    font-family:'Caveat',cursive;
+    font-size:clamp(1.3rem,3vw,1.8rem);
+    color:var(--gold);
+    margin-bottom:1.6rem;
+  }
+  .deck-wrap{
+    position:relative;
+    width:min(78vw,340px);
+    height:min(78vw,440px);
+    max-height:56vh;
+    transform:rotate(-5deg);
+    filter:drop-shadow(0 22px 28px rgba(0,0,0,0.45));
+  }
+  .deck-base{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    background:#F7F1EA;
+    z-index:0;
+    box-shadow:
+      3px 4px 0 0 #ece1cf,
+      6px 8px 0 0 #e0d3bb,
+      9px 12px 0 0 #d4c5a8,
+      12px 16px 0 0 #c8b795,
+      15px 20px 0 0 #bca982;
+  }
+  .stage{
+    position:absolute;
+    inset:0;
+  }
+  .card{
+    position:absolute;
+    inset:0;
+    border-radius:22px;
+    overflow:hidden;
+    background:linear-gradient(145deg,#4b2f57,#7a4b6e);
+    box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#e9d9ef;
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem;
+    font-style:italic;
+    text-align:center;
+    padding:2rem;
+    border:1px solid rgba(255,255,255,0.12);
+    will-change:transform,opacity;
+    cursor:grab;
+    touch-action:pan-x;
+  }
+  .card.behind{
+    transform:scale(0.92) translateY(14px);
+    opacity:0.6;
+    z-index:1;
+    pointer-events:none;
+  }
+  .card.top{z-index:2;}
+  .card.top.animating{transition:transform 0.4s cubic-bezier(.2,.8,.2,1), opacity 0.4s ease;}
+  .card.top.dragging{transition:none;cursor:grabbing;}
+  .card.enter{
+    transition:transform 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.35s ease;
+  }
+  .card img,.card video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;background:#000;}
+  .card .cap{
+    position:absolute;bottom:0;left:0;right:0;
+    padding:1.2rem 1rem 1.4rem;
+    background:linear-gradient(0deg, rgba(0,0,0,0.55), transparent);
+    font-family:'Caveat',cursive;
+    font-size:1.4rem;
+    color:#fff;
+  }
+  .deck-hint{
+    margin-top:1.8rem;
+    font-size:0.8rem;
+    color:#c9b8d6;
+    letter-spacing:1px;
+  }
+  .dots{display:none;gap:8px;margin-top:1.2rem;}
+  .dot{width:7px;height:7px;border-radius:50%;background:#5c4166;transition:background .3s;}
+  .dot.active{background:var(--rose);}
+
+  /* ---------- NOTE ---------- */
+  #note{background:linear-gradient(180deg, var(--plum), #251530);}
+  .note-card{
+    max-width:560px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:18px;
+    padding:2.6rem 2.2rem;
+    position:relative;
+  }
+  .note-card::before{
+    content:"“";
+    font-family:'Playfair Display',serif;
+    position:absolute;top:-10px;left:20px;
+    font-size:4rem;color:var(--rose);opacity:0.5;
+  }
+  .appreciate-list{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:1.1rem;
+    text-align:left;
+  }
+  .appreciate-list li{
+    font-family:'Caveat',cursive;
+    font-size:clamp(1.25rem,3vw,1.6rem);
+    line-height:1.45;
+    color:#f1e7f5;
+    padding-left:1.4rem;
+    position:relative;
+  }
+  .appreciate-list li::before{
+    content:"✦";
+    position:absolute;left:0;top:2px;
+    color:var(--gold);
+    font-size:0.9rem;
+  }
+  .note-text{
+    font-family:'Caveat',cursive;
+    font-size:clamp(1.25rem,2.8vw,1.7rem);
+    line-height:1.5;
+    color:#f1e7f5;
+    margin-bottom:1rem;
+    text-align:left;
+  }
+  .note-text:last-of-type{margin-bottom:0;}
+  .note-sign{
+    margin-top:1.4rem;
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    color:var(--gold);
+  }
+  .edit-flag{
+    display:inline-block;
+    margin-top:1.4rem;
+    font-size:0.7rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:#8a7593;
+    border:1px dashed #6b5578;
+    padding:4px 10px;
+    border-radius:20px;
+  }
+
+  /* ---------- BALLOONS ---------- */
+  #balloons{background:linear-gradient(180deg, #251530, var(--plum-deep));overflow:hidden;}
+  .balloon-field{
+    position:relative;
+    width:min(90vw,520px);
+    height:min(50vh,380px);
+    margin-top:1rem;
+  }
+  .balloon{
+    position:absolute;
+    bottom:0;
+    width:64px;
+    height:78px;
+    border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+    cursor:pointer;
+    animation:float 5.5s ease-in-out infinite;
+    transition:transform 0.25s, opacity 0.25s;
+    box-shadow:inset -8px -8px 16px rgba(0,0,0,0.15), inset 8px 8px 20px rgba(255,255,255,0.15);
+  }
+  .balloon::after{
+    content:'';
+    position:absolute;
+    bottom:-34px;left:50%;
+    width:1px;height:34px;
+    background:rgba(255,255,255,0.25);
+    transform:translateX(-50%);
+  }
+  .balloon.popped{transform:scale(1.4);opacity:0;pointer-events:none;}
+  @keyframes float{
+    0%,100%{transform:translateY(0) rotate(-3deg);}
+    50%{transform:translateY(-18px) rotate(3deg);}
+  }
+  .wish-reveal{
+    margin-top:1.6rem;
+    min-height:70px;
+    max-width:480px;
+    font-family:'Caveat',cursive;
+    font-size:clamp(1.3rem,3vw,1.7rem);
+    color:var(--gold);
+    opacity:0;
+    transition:opacity 0.4s ease;
+  }
+  .wish-reveal.show{opacity:1;}
+
+  /* ---------- APPRECIATE ---------- */
+  #appreciate{background:linear-gradient(180deg, var(--plum-deep), #251530);}
+
+  /* ---------- RATING ---------- */
+  #rate{background:radial-gradient(circle at 50% 80%, #3a2444 0%, var(--plum-deep) 70%);}
+  .stars{display:flex;gap:10px;margin:1.6rem 0;}
+  .star{
+    font-size:2.4rem;
+    cursor:pointer;
+    color:#5c4166;
+    transition:transform .15s, color .15s;
+    user-select:none;
+  }
+  .star:hover{transform:scale(1.15);}
+  .star.filled{color:var(--gold);}
+  .rate-btn{
+    margin-top:0.6rem;
+    padding:0.8rem 2.2rem;
+    background:var(--rose);
+    color:#2B1B33;
+    border:none;
+    border-radius:30px;
+    font-weight:600;
+    font-size:0.95rem;
+    cursor:pointer;
+    transition:transform .15s, background .2s;
+  }
+  .rate-btn:hover{transform:translateY(-2px);background:var(--gold);}
+  .rate-btn:disabled{opacity:0.5;cursor:default;transform:none;}
+  .summary{
+    margin-top:2.4rem;
+    font-size:0.9rem;
+    color:#c9b8d6;
+  }
+  .summary b{color:var(--gold);font-size:1.1rem;}
+  .recent{
+    margin-top:1.4rem;
+    max-width:420px;
+    max-height:160px;
+    overflow-y:auto;
+    font-size:0.85rem;
+    color:#d8c8de;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .recent div{opacity:0.85;}
+  textarea{
+    margin-top:1rem;
+    width:min(90vw,420px);
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:12px;
+    color:var(--cream);
+    padding:10px 14px;
+    font-family:'Inter',sans-serif;
+    font-size:0.9rem;
+    resize:none;
+  }
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:#5c4166;border-radius:3px;}
+
+  @media (max-width:480px){
+    section{padding:5vh 5vw;}
+    .deck-wrap{width:88vw;height:min(88vw,52vh);}
+    .balloon-field{height:min(42vh,320px);}
+    .balloon{width:52px;height:64px;}
+    .note-card{padding:2rem 1.4rem;}
+    .stars{gap:6px;}
+    .star{font-size:2rem;}
+  }
+</style>
+</head>
+<body>
+
+<section id="hero">
+  <div class="eyebrow">a little something for</div>
+  <h1 class="title">Happy Birthday,<br><span class="name-slot"> Swati </span></h1>
+  <div class="scroll-cue"><span>swipe up</span><div class="chev"></div></div>
+</section>
+
+<section id="deck">
+  <div class="deck-label">every one of these made me smile</div>
+  <div class="deck-wrap">
+    <div class="deck-base"></div>
+    <div class="stage" id="stage"></div>
+  </div>
+  <div class="deck-hint">swipe or scroll to see the next one</div>
+</section>
+
+<section id="note">
+  <div class="note-card">
+    <p class="note-text">Happy Birthday! 🎂</p>
+    <p class="note-text">Some people walk into your life unexpectedly and, without even trying, make life feel a little brighter. You are one of those people.</p>
+    <p class="note-text">Thank you for your care, your random scoldings, your endless jokes, and the way you always manage to make ordinary conversations special. In just a short time, you've reminded me how meaningful a genuine friendship can be. You've brought smiles on days when I needed them the most, even if you never realized it.</p>
+    <p class="note-text">I truly appreciate having a friend like you. I hope this year brings you endless happiness, good health, success, and countless beautiful memories. May you always stay as kind, caring, funny, and genuine as you are today.</p>
+    <p class="note-text">Thank you for being you, and thank you for making this little chapter of my life a happier one.</p>
+    <p class="note-text">Happy Birthday once again. Wishing you nothing but the very best—today and always. 🎉✨</p>
+    <div class="note-sign">— you</div>
+  </div>
+</section>
+
+<section id="balloons">
+  <div class="deck-label">pop a balloon, get a wish</div>
+  <div class="balloon-field" id="balloonField"></div>
+  <div class="wish-reveal" id="wishReveal"></div>
+  <div class="deck-hint">tap any balloon</div>
+</section>
+
+<section id="appreciate">
+  <div class="deck-label">chaar sacchi baatein, tumhare liye</div>
+  <div class="note-card">
+    <ul class="appreciate-list">
+      <li>Tumhare saath hone ka matlab hai bina kisi filter ke khud ban paana — that's rare, aur main isse kabhi lightly nahi leta.</li>
+      <li>Tumhari sabse badi khoobsurati yehi hai ki tum seedhi ho, dikhava zero hai tumme, aur wahi cheez sabse alag banati hai.</li>
+      <li>Chaahe mood kaisa bhi ho, tumhare saath baithna hamesha sabse easy lagta hai — no effort, just comfort.</li>
+      <li>Tumne kabhi judge nahi kiya, bas support kiya — aur yehi tumhe ek asli, one-in-a-million friend banata hai.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="rate">
+  <div class="deck-label">rate this little surprise</div>
+  <div class="stars" id="stars">
+    <span class="star" data-v="1">★</span>
+    <span class="star" data-v="2">★</span>
+    <span class="star" data-v="3">★</span>
+    <span class="star" data-v="4">★</span>
+    <span class="star" data-v="5">★</span>
+  </div>
+  <textarea id="comment" rows="2" placeholder="leave a little note (optional)"></textarea>
+  <button class="rate-btn" id="submitBtn" disabled>Submit rating</button>
+  <div class="summary" id="summary">No ratings yet — be the first!</div>
+  <div class="recent" id="recent"></div>
+</section>
+
+<script>
+// ---------- Confetti on hero ----------
+(function(){
+  const hero = document.getElementById('hero');
+  const colors = ['#FF6B9D','#FFD166','#9B6BFF','#F7F1EA'];
+  for(let i=0;i<26;i++){
+    const c = document.createElement('div');
+    c.className='confetti';
+    const size = 5+Math.random()*6;
+    c.style.width=size+'px';
+    c.style.height=(size*1.6)+'px';
+    c.style.left=Math.random()*100+'%';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animation=`fall ${5+Math.random()*4}s linear ${Math.random()*4}s infinite`;
+    hero.appendChild(c);
+  }
+  const style=document.createElement('style');
+  style.textContent=`@keyframes fall{0%{transform:translateY(-10vh) rotate(0deg);opacity:0.9;}100%{transform:translateY(110vh) rotate(360deg);opacity:0.3;}}`;
+  document.head.appendChild(style);
+})();
+
+// ---------- Photo deck (swipeable card stack) ----------
+const photos = [
+  {type:"image", url:"media/photo1.jpg", cap:""},
+  {type:"image", url:"media/photo2.jpg", cap:""},
+  {type:"image", url:"media/photo3.jpg", cap:""},
+  {type:"image", url:"media/photo4.jpg", cap:""},
+  {type:"image", url:"media/photo5.jpg", cap:""},
+  {type:"image", url:"media/photo6.jpg", cap:""},
+  {type:"video", url:"media/video1.mp4", cap:""}
+];
+const stage = document.getElementById('stage');
+let current = 0;
+let locked = false;
+
+function buildCardEl(item, layer){
+  const card = document.createElement('div');
+  card.className = 'card ' + layer;
+  if(item.type === 'video'){
+    card.innerHTML = `<video src="${item.url}" controls muted playsinline preload="metadata"></video><div class="cap">${item.cap}</div>`;
+  } else {
+    card.innerHTML = `<img src="${item.url}" alt="${item.cap}"><div class="cap">${item.cap}</div>`;
+  }
+  return card;
+}
+
+function renderStage(){
+  stage.innerHTML = '';
+  const nextIndex = (current + 1) % photos.length;
+  const behindCard = buildCardEl(photos[nextIndex], 'behind');
+  const topCard = buildCardEl(photos[current], 'top enter');
+  topCard.style.transform = 'scale(0.92) translateY(14px)';
+  topCard.style.opacity = '0.6';
+  stage.appendChild(behindCard);
+  stage.appendChild(topCard);
+  requestAnimationFrame(()=>{
+    topCard.style.transform = 'translateY(0) rotate(0deg) scale(1)';
+    topCard.style.opacity = '1';
+  });
+  attachDrag(topCard);
+}
+
+function flyOut(topCard, dir){
+  // dir: 1 = swiped up/next (card flies up), -1 = swiped down/prev (card flies down)
+  locked = true;
+  topCard.classList.add('animating');
+  topCard.classList.remove('dragging');
+  topCard.style.transform = `translateY(${dir === 1 ? '-140%' : '140%'}) rotate(${dir === 1 ? -10 : 10}deg)`;
+  topCard.style.opacity = '0';
+  setTimeout(()=>{
+    current = (current + dir + photos.length) % photos.length;
+    renderStage();
+    locked = false;
+  }, 380);
+}
+
+function snapBack(topCard){
+  topCard.classList.add('animating');
+  topCard.classList.remove('dragging');
+  topCard.style.transform = 'translateY(0) rotate(0deg)';
+  topCard.style.opacity = '1';
+  setTimeout(()=>topCard.classList.remove('animating'), 400);
+}
+
+function attachDrag(topCard){
+  let startY = null;
+  let dy = 0;
+  const threshold = 70;
+
+  function onDown(clientY){
+    if(locked) return;
+    startY = clientY;
+    dy = 0;
+    topCard.classList.remove('enter');
+    topCard.classList.add('dragging');
+  }
+  function onMove(clientY){
+    if(startY === null || locked) return;
+    dy = clientY - startY;
+    topCard.style.transform = `translateY(${dy}px) rotate(${dy/18}deg)`;
+    topCard.style.opacity = String(1 - Math.min(Math.abs(dy)/400, 0.4));
+  }
+  function onUp(){
+    if(startY === null || locked) return;
+    if(Math.abs(dy) > threshold){
+      flyOut(topCard, dy < 0 ? 1 : -1);
+    } else {
+      snapBack(topCard);
+    }
+    startY = null;
+  }
+
+  topCard.addEventListener('touchstart', (e)=>onDown(e.touches[0].clientY), {passive:true});
+  topCard.addEventListener('touchmove', (e)=>onMove(e.touches[0].clientY), {passive:true});
+  topCard.addEventListener('touchend', onUp, {passive:true});
+
+  topCard.addEventListener('mousedown', (e)=>{ onDown(e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', (e)=>{ if(startY!==null) onMove(e.clientY); });
+  window.addEventListener('mouseup', ()=>{ if(startY!==null) onUp(); });
+}
+
+// wheel/trackpad triggers the same fly-out animation
+const deckSection = document.getElementById('deck');
+let wheelLock = false;
+deckSection.addEventListener('wheel', (e)=>{
+  if(wheelLock || locked) return;
+  if(Math.abs(e.deltaY) < 15) return;
+  wheelLock = true;
+  const topCard = stage.querySelector('.card.top');
+  if(topCard) flyOut(topCard, e.deltaY > 0 ? 1 : -1);
+  setTimeout(()=>wheelLock=false, 450);
+}, {passive:true});
+
+renderStage();
+
+// ---------- Balloon pop wishes ----------
+const wishes = [
+  "May this year hand you exactly the kind of chaos you can turn into a good story.",
+  "Hoping this year is full of the same laughs you give everyone else, right back at you.",
+  "Wishing you the kind of year where the good days outnumber the hard ones, easily.",
+  "May you stay exactly this unfiltered, this funny, this you.",
+  "Here's to a year that finally gives you the plot twist you deserve — a good one.",
+  "May your snacks be plenty and your Wi-Fi never lag on the important calls.",
+  "Wishing you a year where every risk you take actually pays off.",
+  "Cheers to another year of being someone's favorite text notification."
+];
+const field = document.getElementById('balloonField');
+const wishReveal = document.getElementById('wishReveal');
+const balloonColors = ['#FF6B9D','#FFD166','#9B6BFF','#5EC8C0','#FF9E6B'];
+const positions = [8, 24, 40, 56, 72];
+
+positions.forEach((leftPct, i)=>{
+  const b = document.createElement('div');
+  b.className='balloon';
+  b.style.left = leftPct + '%';
+  b.style.background = balloonColors[i % balloonColors.length];
+  b.style.animationDelay = (i * 0.6) + 's';
+  b.addEventListener('click', ()=>{
+    if(b.classList.contains('popped')) return;
+    b.classList.add('popped');
+    const wish = wishes[Math.floor(Math.random() * wishes.length)];
+    wishReveal.textContent = '“' + wish + '”';
+    wishReveal.classList.add('show');
+  });
+  field.appendChild(b);
+});
+
+// ---------- Web3Forms config (fill this in — see setup notes below) ----------
+const WEB3FORMS_ACCESS_KEY = "be50588c-a662-4f84-91b9-b66b1b4fa4dc"; // get this free at web3forms.com — no signup, just your email
+const web3formsReady = WEB3FORMS_ACCESS_KEY !== "YOUR_ACCESS_KEY";
+
+// ---------- Rating widget with persistence ----------
+const starsEl = document.getElementById('stars');
+const submitBtn = document.getElementById('submitBtn');
+const summaryEl = document.getElementById('summary');
+const recentEl = document.getElementById('recent');
+const commentEl = document.getElementById('comment');
+let selected = 0;
+
+starsEl.querySelectorAll('.star').forEach(star=>{
+  star.addEventListener('click', ()=>{
+    selected = parseInt(star.dataset.v);
+    starsEl.querySelectorAll('.star').forEach(s=>{
+      s.classList.toggle('filled', parseInt(s.dataset.v) <= selected);
+    });
+    submitBtn.disabled = false;
+  });
+});
+
+async function loadRatings(){
+  try{
+    const res = await window.storage.get('ratings', true);
+    return res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    return [];
+  }
+}
+
+async function saveRatings(list){
+  try{
+    await window.storage.set('ratings', JSON.stringify(list), true);
+  }catch(e){
+    console.error('storage failed', e);
+  }
+}
+
+function renderSummary(list){
+  if(!list.length){
+    summaryEl.textContent = 'No ratings yet — be the first!';
+    recentEl.innerHTML = '';
+    return;
+  }
+  const avg = (list.reduce((a,r)=>a+r.stars,0) / list.length).toFixed(1);
+  summaryEl.innerHTML = `<b>${avg} ★</b> average from ${list.length} rating${list.length>1?'s':''}`;
+  recentEl.innerHTML = list.slice().reverse().slice(0,8).map(r=>{
+    const c = r.comment ? ` — "${escapeHtml(r.comment)}"` : '';
+    return `<div>${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}${c}</div>`;
+  }).join('');
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+(async function init(){
+  const list = await loadRatings();
+  renderSummary(list);
+})();
+
+submitBtn.addEventListener('click', async ()=>{
+  if(!selected) return;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Saving...';
+  const entry = {stars:selected, comment: commentEl.value.trim(), time: new Date().toISOString()};
+  const list = await loadRatings();
+  list.push(entry);
+  await saveRatings(list);
+  renderSummary(list);
+
+  if(web3formsReady){
+    try{
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: "New birthday site rating! ⭐",
+          stars: entry.stars,
+          comment: entry.comment || "(no comment left)",
+          time: entry.time
+        })
+      });
+    }catch(e){ console.warn("Rating email send failed", e); }
+  }
+
+  submitBtn.textContent = 'Thanks! ✓';
+  commentEl.value = '';
+  setTimeout(()=>{
+    submitBtn.textContent = 'Submit rating';
+  }, 2000);
+});
+</script>
+</body>
+</html>
